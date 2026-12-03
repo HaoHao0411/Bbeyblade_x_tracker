@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#17140f">
 <style>
-  /* ===== 陀速 TOP SPEED — visual identity (V3.4) =====================================
+  /* ===== 陀速 TOP SPEED — visual identity (V3.7) =====================================
      Warm "competition sheet" look: paper background, black scoreboard,
      signal-orange accent, condensed italic numerals. Dark mode swaps to warm
      charcoal with the same orange. All colors live in these tokens. */
@@ -471,7 +471,7 @@
   <div class="topbar">
     <div class="topbar-left">
       <div class="wordmark">TOP<b>SPEED</b></div>
-      <div class="sub"><span class="cn-name">陀速</span> · 陀螺發射測速 · <span id="appVersionTag">V3.4</span></div>
+      <div class="sub"><span class="cn-name">陀速</span> · 陀螺發射測速 · <span id="appVersionTag">V3.7</span></div>
     </div>
     <div class="topbar-right">
       <div class="conn-pill" id="connPill">
@@ -505,6 +505,36 @@
       <p class="log-note">網頁和韌體的版本號分開計算。韌體請到選單「更新韌體」更新,網頁重新整理就是最新版。</p>
 
       <div class="log-ver latest">
+        <div class="log-ver-head"><span class="log-ver-tag">3.7</span><span class="log-ver-title">計時更精準</span><span class="log-ver-date">韌體 3.7 · 網頁 3.7</span></div>
+        <ul>
+          <li><b>感測器不再定時暫停:</b>以前每讀 5 毫秒會停約 1 毫秒,計時可能晚最多 1 毫秒,容易出現 10000、12000 這類整數轉速;現在持續讀取</li>
+          <li>發射中手機的即時轉速改成每秒更新 5 次,減少藍牙打斷感測器;第一筆照常馬上送出,計時器不受影響</li>
+          <li>支援新版 ESP32 Arduino 核心(3.3 以後)編譯</li>
+        </ul>
+      </div>
+
+      <div class="log-ver">
+        <div class="log-ver-head"><span class="log-ver-tag">3.6</span><span class="log-ver-title">更新與設定更安全</span><span class="log-ver-date">韌體 3.6 · 網頁 3.6</span></div>
+        <ul>
+          <li><b>測速中不寫入設定:</b>門檻、名稱、停留時間等設定會等發射結束才存,不會干擾測速</li>
+          <li><b>線上更新更安全:</b>測速中或電量低於 20% 時不開始更新;15 秒沒收到資料會自動取消;更新完會比對檔案驗證碼(MD5),一致才換成新韌體</li>
+          <li>改藍牙名稱不用重新開機</li>
+          <li>「感測器設定」可以調整發射結果畫面停留的時間(1~10 秒)</li>
+        </ul>
+      </div>
+
+      <div class="log-ver">
+        <div class="log-ver-head"><span class="log-ver-tag">3.5</span><span class="log-ver-title">穩定性</span><span class="log-ver-date">韌體 3.5 · 網頁 3.5</span></div>
+        <ul>
+          <li><b>當機會自動重新啟動:</b>加入看門狗,卡住超過 8 秒會自己重開,不用手動開關好幾次</li>
+          <li>螢幕線路卡住時會自動解除,重開機後螢幕不會一直黑屏</li>
+          <li>藍牙發射功率調低,開機和連線時的電流尖峰更小,較不容易因電壓瞬間不足而重開</li>
+          <li>開機畫面和網頁會顯示「上次重開原因」,方便判斷是電池還是程式問題</li>
+          <li>開機時電量判斷放寬,電量正常時開關手勢不會被誤擋</li>
+        </ul>
+      </div>
+
+      <div class="log-ver">
         <div class="log-ver-head"><span class="log-ver-tag">3.4</span><span class="log-ver-title">紀錄保護</span><span class="log-ver-date">韌體 3.4 · 網頁 3.4</span></div>
         <ul>
           <li><b>低電量不再遺失紀錄:</b>電壓不穩造成的重開機,不會再被誤判成「開關 5 次清除紀錄」</li>
@@ -613,9 +643,9 @@
         <input class="name-input" id="nameInput" type="text" autocomplete="off" placeholder="例如:小明的發射器">
         <p class="name-count" id="nameCount"></p>
         <p class="sensor-msg" id="nameMsg"></p>
-        <button class="ota-btn ota-btn-primary" id="nameSaveBtn">儲存並重新啟動裝置</button>
+        <button class="ota-btn ota-btn-primary" id="nameSaveBtn">儲存名稱</button>
         <button class="ota-btn ota-btn-secondary" id="nameResetBtn">恢復預設名稱</button>
-        <p class="ota-hint" style="margin-bottom:0;">儲存後裝置會自動重新啟動,連線會中斷,請用新名稱重新連線。名稱最多 20 bytes(英數字 20 個、中文約 6 個字),不能使用引號 " 和反斜線 \。</p>
+        <p class="ota-hint" style="margin-bottom:0;">韌體 3.6 起改名不用重新開機,斷線後就會用新名稱;手機可能暫時顯示舊名稱,重新掃描即可。舊版韌體改名後會自動重新開機。名稱最多 20 bytes(英數字 20 個、中文約 6 個字),不能使用引號 " 和反斜線 \。</p>
       </div>
     </div>
   </div>
@@ -676,7 +706,13 @@
           <p class="sensor-msg" id="sensorMsg"></p>
           <button class="ota-btn ota-btn-primary" id="sensorSaveBtn">寫入裝置</button>
           <button class="ota-btn ota-btn-secondary" id="sensorResetBtn">恢復預設</button>
-          <p class="sensor-note" style="margin-bottom:0;">調整時燈號會即時用新門檻預覽,按「寫入裝置」才會真的存進裝置,關機也會保留。</p>
+          <p class="sensor-note">調整時燈號會即時用新門檻預覽,按「寫入裝置」才會真的存進裝置,關機也會保留。</p>
+          <div class="sensor-suggest" id="holdBox" style="display:none; margin-bottom:0;">
+            <div class="sensor-field-head"><span>結果畫面停留時間</span><b id="holdValue" style="font-family:var(--num); font-size:18px;">2.5 秒</b></div>
+            <input type="range" id="holdRange" min="1000" max="10000" step="500" style="width:100%; accent-color:var(--accent);">
+            <p class="sensor-note" style="margin:4px 0 8px;">發射結束後,裝置螢幕上的轉速曲線要停留多久才回到待機。</p>
+            <button class="ota-btn ota-btn-secondary" id="holdSaveBtn" style="margin-bottom:0;">儲存停留時間</button>
+          </div>
         </div>
       </div>
     </div>
@@ -925,9 +961,10 @@ function openOtaOverlay() {
   }
   otaBodyIdle.style.display = 'block';
   otaBodyProgress.style.display = 'none';
-  document.getElementById('otaFwInfo').textContent = deviceFwVersion
+  document.getElementById('otaFwInfo').textContent = (deviceFwVersion
     ? '目前裝置韌體:V' + deviceFwVersion
-    : '目前裝置韌體:3.0 以前的舊版本';
+    : '目前裝置韌體:3.0 以前的舊版本') +
+    (deviceResetInfo ? ' · 上次重開:' + (RESET_LABELS[deviceResetInfo.rst] || deviceResetInfo.rst) : '');
   otaOverlay.classList.add('open');
   menuPanel.classList.remove('open');
 }
@@ -1020,6 +1057,51 @@ async function startOtaFromFile(file) {
 // device's OTA_STATUS notifications, not just guessed from how much
 // we've sent -- the device is the one actually writing to flash, so
 // it's the authoritative source of truth here.
+// MD5 of a Uint8Array -> lowercase hex (RFC 1321). Used to let the
+// device verify the firmware image end to end (firmware 3.6+).
+function md5Hex(bytes) {
+  const K = new Uint32Array(64), S = [7,12,17,22, 5,9,14,20, 4,11,16,23, 6,10,15,21];
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
+  const len = bytes.length;
+  const padded = new Uint8Array(((len + 72) >>> 6) << 6);
+  padded.set(bytes);
+  padded[len] = 0x80;
+  const bitsLo = (len * 8) >>> 0, bitsHi = Math.floor(len / 536870912) >>> 0;
+  const dv = new DataView(padded.buffer);
+  dv.setUint32(padded.length - 8, bitsLo, true);
+  dv.setUint32(padded.length - 4, bitsHi, true);
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  const M = new Uint32Array(16);
+  for (let off = 0; off < padded.length; off += 64) {
+    for (let j = 0; j < 16; j++) M[j] = dv.getUint32(off + j * 4, true);
+    let A = a0, B = b0, C = c0, D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F, g;
+      if (i < 16) { F = (B & C) | (~B & D); g = i; }
+      else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) & 15; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) & 15; }
+      else { F = C ^ (B | ~D); g = (7 * i) & 15; }
+      F = (F + A + K[i] + M[g]) >>> 0;
+      A = D; D = C; C = B;
+      const s = S[(i >>> 4) * 4 + (i & 3)];
+      B = (B + ((F << s) | (F >>> (32 - s)))) >>> 0;
+    }
+    a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+  }
+  let hex = '';
+  for (const w of [a0, b0, c0, d0]) for (let k = 0; k < 4; k++) hex += ((w >>> (8 * k)) & 0xff).toString(16).padStart(2, '0');
+  return hex;
+}
+
+// Device error strings (firmware 3.6+) -> what the user should do.
+function otaErrorText(m) {
+  if (m.startsWith('busy')) return '裝置正在測速,請等發射結束、畫面回到待機後再更新';
+  if (m.startsWith('battery low')) return '裝置電量不足 20%,請先充電再更新';
+  if (m.startsWith('timeout')) return '超過 15 秒沒收到資料,裝置已取消更新,請靠近裝置再試一次';
+  if (m.startsWith('md5 mismatch')) return '韌體驗證失敗(檔案內容不一致),裝置保留原本的韌體,請重新更新一次';
+  return m || '未知錯誤';
+}
+
 async function runOtaTransfer(buffer) {
   const service = await device.gatt.getPrimaryService(SERVICE_UUID);
 
@@ -1074,8 +1156,9 @@ async function runOtaTransfer(buffer) {
       otaLog('更新成功,裝置重新開機中');
     } else if (msg.state === 'error') {
       finished = true; succeeded = false;
-      setOtaProgress(0, '更新失敗: ' + (msg.msg || '未知錯誤'));
-      otaLog('更新失敗: ' + (msg.msg || '未知錯誤'));
+      const friendly = otaErrorText(msg.msg || '');
+      setOtaProgress(0, '更新失敗: ' + friendly);
+      otaLog('更新失敗: ' + friendly + (friendly !== (msg.msg || '') ? '(' + msg.msg + ')' : ''));
       if (String(msg.msg || '').indexOf('size mismatch') >= 0) {
         otaLog('裝置韌體是 V36 以前的舊版,無法補傳遺失的封包。請改用 Android / 電腦 Chrome 更新一次,或用 USB 燒錄 V37 以後的版本,之後 iPhone 就能穩定更新');
       }
@@ -1111,7 +1194,11 @@ async function runOtaTransfer(buffer) {
     // Ask for proto 2 (offset + ack). Firmware before V37 parses
     // "START:<n>:2" as "START:<n>" and answers without a proto field (or
     // not at all), in which case we fall back to the old raw stream.
-    await controlChar.writeValue(enc.encode('START:' + total + ':2'));
+    // ":2" = acked transfer, then the MD5 of the whole image (firmware
+    // 3.6+ verifies it before switching to the new firmware; older
+    // firmware ignores the extra field)
+    const imageMd5 = md5Hex(bytes);
+    await controlChar.writeValue(enc.encode('START:' + total + ':2:' + imageMd5));
     const t0 = Date.now();
     while (!startedMsg && !finished && Date.now() - t0 < 3000) await sleep(50);
     if (finished) return;   // device reported an error (e.g. begin failed)
@@ -1348,7 +1435,33 @@ function sensorShowDeviceThresh(t, result) {
   else if (result === 'reset') { sensorSetMsg('已恢復預設值', 'ok'); log('感測器門檻已恢復預設'); }
   else if (result === 'invalid' || result === 'bad') { sensorSetMsg('裝置拒絕這組數值,請檢查黑白門檻差距', 'err'); }
   if (result === 'saved' || result === 'reset' || result === undefined) sensorSetInputs(t.black, t.white);
+  // result-screen hold time (firmware 3.6+)
+  const holdBox = document.getElementById('holdBox');
+  if (typeof t.hold === 'number') {
+    holdBox.style.display = 'block';
+    if (result === undefined || result === 'hold_saved') {
+      document.getElementById('holdRange').value = t.hold;
+      holdRender();
+    }
+    if (result === 'hold_saved') { sensorSetMsg('停留時間已設為 ' + (t.hold / 1000).toFixed(1) + ' 秒', 'ok'); log('結果畫面停留時間已設為 ' + (t.hold / 1000).toFixed(1) + ' 秒'); }
+    if (result === 'hold_invalid') sensorSetMsg('停留時間要在 1~10 秒之間', 'err');
+  } else {
+    holdBox.style.display = 'none';
+  }
 }
+
+function holdRender() {
+  const ms = Number(document.getElementById('holdRange').value) || 2500;
+  document.getElementById('holdValue').textContent = (ms / 1000).toFixed(1) + ' 秒';
+}
+document.getElementById('holdRange').addEventListener('input', holdRender);
+document.getElementById('holdSaveBtn').addEventListener('click', async () => {
+  if (!sensorThreshChar) return;
+  const ms = Number(document.getElementById('holdRange').value);
+  sensorSetMsg('儲存中...');
+  try { await sensorWrite('HOLD:' + ms); }
+  catch (e) { sensorSetMsg('寫入失敗: ' + e.message, 'err'); }
+});
 
 function sensorParseThresh(dataView) {
   try { return JSON.parse(new TextDecoder().decode(dataView.buffer)); } catch (e) { return null; }
@@ -1566,8 +1679,13 @@ function onNameNotify(event) {
   if (!t) return;
   if (t.result === 'name_saved') {
     nameWaiting = false;
-    nameSetMsg('已儲存為「' + t.name + '」,裝置重新啟動中,請稍候用新名稱重新連線', 'ok');
-    log('藍牙名稱已改為「' + t.name + '」,裝置重新啟動中');
+    if (fwAtLeast('3.6')) {
+      nameSetMsg('已儲存為「' + t.name + '」。斷線後就會用新名稱(手機可能暫時顯示舊名稱,重新掃描即可)', 'ok');
+      log('藍牙名稱已改為「' + t.name + '」');
+    } else {
+      nameSetMsg('已儲存為「' + t.name + '」,裝置重新啟動中,請稍候用新名稱重新連線', 'ok');
+      log('藍牙名稱已改為「' + t.name + '」,裝置重新啟動中');
+    }
   } else if (t.result === 'name_invalid') {
     nameWaiting = false;
     nameSetMsg('裝置拒絕這個名稱,請換一個', 'err');
@@ -1620,7 +1738,7 @@ async function sendName(value) {
     return;
   }
   // If the confirmation notification was lost, the device still reboots; say so after a moment.
-  setTimeout(() => { if (nameWaiting) { nameWaiting = false; nameSetMsg('已送出,裝置會重新啟動,請稍候重新連線確認名稱', 'ok'); } }, 3000);
+  setTimeout(() => { if (nameWaiting) { nameWaiting = false; nameSetMsg(fwAtLeast('3.6') ? '已送出,重新連線後可確認名稱' : '已送出,裝置會重新啟動,請稍候重新連線確認名稱', 'ok'); } }, 3000);
 }
 
 nameInput.addEventListener('input', nameRender);
@@ -1758,7 +1876,7 @@ menuClearDisplay.addEventListener('click', () => {
 // ---- Changelog ("版本更新") ------------------------------------------------
 // The newest entry's version is remembered per browser; until it has been
 // opened once, the menu shows a small orange marker.
-const CHANGELOG_LATEST = '3.4';
+const CHANGELOG_LATEST = '3.7';
 const menuChangelog = document.getElementById('menuChangelog');
 const changelogOverlay = document.getElementById('changelogOverlay');
 function changelogSeen() { try { return localStorage.getItem('ts_changelog_seen') === CHANGELOG_LATEST; } catch (e) { return true; } }
@@ -1778,7 +1896,7 @@ refreshChangelogMarker();
 
 menuAbout.addEventListener('click', () => {
   menuPanel.classList.remove('open');
-  log('陀速 TOP SPEED 網頁 V3.4' + (deviceFwVersion ? ' · 裝置韌體 V' + deviceFwVersion : '') + ' · 透過藍牙即時顯示發射轉速與紀錄');
+  log('陀速 TOP SPEED 網頁 V3.7' + (deviceFwVersion ? ' · 裝置韌體 V' + deviceFwVersion : '') + ' · 透過藍牙即時顯示發射轉速與紀錄');
 });
 
 menuFirmware.addEventListener('click', openOtaOverlay);
@@ -1813,6 +1931,7 @@ function setConnected(isConnected) {
   } else {
     deviceBatteryPct = null;
     deviceFwVersion = null;
+    deviceResetInfo = null;
     batBanner.classList.remove('show');
     connPill.classList.remove('on');
     connText.textContent = '未連線';
@@ -2033,6 +2152,31 @@ function onlineLabel() {
   return 'ONLINE' + (deviceBatteryPct !== null ? ' · 電量 ' + deviceBatteryPct + '%' : '');
 }
 
+// firmware 3.5+: why the device last restarted, plus lifetime counters
+let deviceResetInfo = null;
+const RESET_LABELS = {
+  power: '正常開機', sw: '軟體重新啟動(更新或改名後)', brownout: '電壓不足(供電瞬間掉下去)',
+  panic: '程式錯誤,已自動重新啟動', wdt: '偵測到當機,已自動重新啟動', ext: '外部重置', sleep: '休眠喚醒', other: '其他'
+};
+function applyResetInfo(data) {
+  if (typeof data.rst !== 'string') return;
+  const first = deviceResetInfo === null;
+  deviceResetInfo = { rst: data.rst, bo: data.bo || 0, cr: data.cr || 0 };
+  if (first) {
+    log('裝置上次重開原因:' + (RESET_LABELS[data.rst] || data.rst) +
+        (deviceResetInfo.bo || deviceResetInfo.cr ? '(累計 電壓不足 ' + deviceResetInfo.bo + ' 次 · 自動復原 ' + deviceResetInfo.cr + ' 次)' : ''));
+  }
+}
+
+function fwAtLeast(v) {
+  if (!deviceFwVersion) return false;
+  const a = deviceFwVersion.split('.').map(Number), b = v.split('.').map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  }
+  return true;
+}
+
 function applyFwVersion(data) {
   if (typeof data.fw === 'string' && data.fw !== deviceFwVersion) {
     deviceFwVersion = data.fw;
@@ -2064,6 +2208,7 @@ function applyStats(dataView, quiet) {
     renderTrend(data.hist || [], data.total ?? 0);
     applyBattery(data);
     applyFwVersion(data);
+    applyResetInfo(data);
     if (lastStatsTotal !== (data.total ?? 0)) {
       lastStatsTotal = data.total ?? 0;
       log('已更新統計資料 (Total: ' + lastStatsTotal + ')');
