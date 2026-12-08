@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#17140f">
 <style>
-  /* ===== 陀速 TOP SPEED — visual identity (V3.7) =====================================
+  /* ===== 陀速 TOP SPEED — visual identity (V3.8) =====================================
      Warm "competition sheet" look: paper background, black scoreboard,
      signal-orange accent, condensed italic numerals. Dark mode swaps to warm
      charcoal with the same orange. All colors live in these tokens. */
@@ -284,6 +284,37 @@
     background: transparent; color: var(--board-dim); font-size: 15px; font-weight: 800; cursor: pointer;
   }
   .timer-page-stop-btn:not(:disabled) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .timer-peak { margin: -2px 0 12px; }
+  .timer-peak-label { font-size: 12px; font-weight: 700; color: var(--board-dim); }
+  .timer-peak-value {
+    font-family: var(--num); font-style: italic; font-weight: 800; font-size: 34px; line-height: 1.05;
+    color: var(--board-ink); font-variant-numeric: tabular-nums;
+  }
+  .timer-peak-value small { font-size: 13px; font-style: normal; color: var(--board-dim); margin-left: 4px; letter-spacing: 1px; }
+  .timer-peak-note { font-size: 11px; color: var(--board-dim); min-height: 14px; }
+  .timer-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .timer-record-btn {
+    width: 100%; padding: 12px; border-radius: var(--radius); border: 1.5px solid #3a342c;
+    background: transparent; color: var(--board-dim); font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .timer-record-btn:not(:disabled) { background: var(--board-ink); color: var(--board); border-color: var(--board-ink); }
+  .timer-records { max-width: 520px; margin: 14px auto 0; }
+  .rec-row {
+    display: grid; grid-template-columns: 34px 1fr 1fr 28px; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--line);
+  }
+  .rec-row:last-child { border-bottom: none; }
+  .rec-no { font-family: var(--num); font-weight: 700; font-size: 14px; color: var(--ink-dim); }
+  .rec-val { font-family: var(--num); font-style: italic; font-weight: 800; font-size: 21px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rec-val small { font-size: 11px; font-style: normal; font-weight: 700; color: var(--ink-dim); margin-left: 3px; }
+  .rec-sub { display: block; font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; font-style: normal; font-size: 11px; font-weight: 400; color: var(--ink-dim); margin-top: 1px; }
+  .rec-del { border: none; background: none; color: var(--ink-dim); font-size: 15px; cursor: pointer; padding: 4px; }
+  .rec-empty { font-size: 13px; color: var(--ink-dim); padding: 10px 0; }
+  .rec-clear-btn {
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink-dim);
+    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: var(--radius); cursor: pointer;
+  }
+  .rec-clear-btn.armed { border-color: var(--danger); color: var(--danger); }
 
   /* ---- battle ---- */
   .battle-wrap { max-width: 660px; margin: 14px auto 0; }
@@ -471,7 +502,7 @@
   <div class="topbar">
     <div class="topbar-left">
       <div class="wordmark">TOP<b>SPEED</b></div>
-      <div class="sub"><span class="cn-name">陀速</span> · 陀螺發射測速 · <span id="appVersionTag">V3.7</span></div>
+      <div class="sub"><span class="cn-name">陀速</span> · 陀螺發射測速 · <span id="appVersionTag">V3.8</span></div>
     </div>
     <div class="topbar-right">
       <div class="conn-pill" id="connPill">
@@ -505,6 +536,15 @@
       <p class="log-note">網頁和韌體的版本號分開計算。韌體請到選單「更新韌體」更新,網頁重新整理就是最新版。</p>
 
       <div class="log-ver latest">
+        <div class="log-ver-head"><span class="log-ver-tag">3.8</span><span class="log-ver-title">計時紀錄</span><span class="log-ver-date">網頁 3.8</span></div>
+        <ul>
+          <li>計時頁開始計時後會顯示<b>本次最高轉速</b>,發射結束後改用裝置確認的數值</li>
+          <li>新增「列入紀錄」:停止計時後按下,這次的最高轉速和計時時間會加入下方的計時紀錄清單</li>
+          <li>計時紀錄存在這支手機的瀏覽器裡,可以單筆刪除或全部清除</li>
+        </ul>
+      </div>
+
+      <div class="log-ver">
         <div class="log-ver-head"><span class="log-ver-tag">3.7</span><span class="log-ver-title">計時更精準</span><span class="log-ver-date">韌體 3.7 · 網頁 3.7</span></div>
         <ul>
           <li><b>感測器不再定時暫停:</b>以前每讀 5 毫秒會停約 1 毫秒,計時可能晚最多 1 毫秒,容易出現 10000、12000 這類整數轉速;現在持續讀取</li>
@@ -806,7 +846,23 @@
       <p class="timer-page-label">計時器</p>
       <p class="timer-page-value" id="timerValue">00:00.0</p>
       <p class="timer-page-hint">發射後自動開始計時,按下方按鈕手動結束</p>
-      <button class="timer-page-stop-btn" id="timerStopBtn" disabled>停止計時</button>
+      <div class="timer-peak">
+        <div class="timer-peak-label">本次最高轉速</div>
+        <div class="timer-peak-value" id="timerPeakValue">--<small>RPM</small></div>
+        <div class="timer-peak-note" id="timerPeakNote"></div>
+      </div>
+      <div class="timer-btn-row">
+        <button class="timer-page-stop-btn" id="timerStopBtn" disabled>停止計時</button>
+        <button class="timer-record-btn" id="timerRecordBtn" disabled>列入紀錄</button>
+      </div>
+    </div>
+
+    <div class="trend-box timer-records">
+      <div class="panel-title">
+        <span class="t">計時紀錄</span>
+        <button class="rec-clear-btn" id="recClearBtn">清除全部</button>
+      </div>
+      <div id="recList"><div class="rec-empty">停止計時後按「列入紀錄」,這次的最高轉速和時間就會出現在這裡</div></div>
     </div>
   </div>
 
@@ -1785,18 +1841,144 @@ tabButtons.forEach(btn => {
 let timerStart = null;
 let timerInterval = null;
 
+// ---- Timer session (3.8): this launch's peak RPM + "列入紀錄" ----------
+// The peak shown first is the highest live RPM notification seen since
+// the timer started; once the device finishes the launch and sends its
+// stats, it is replaced by the device's own result for that launch
+// (live notifications are thinned out during a launch since firmware
+// 3.7, so the device's figure is the exact one).
+const timerPeakValue = document.getElementById('timerPeakValue');
+const timerPeakNote = document.getElementById('timerPeakNote');
+const timerRecordBtn = document.getElementById('timerRecordBtn');
+const recList = document.getElementById('recList');
+const recClearBtn = document.getElementById('recClearBtn');
+let timerSession = null;   // { peak, confirmed, elapsed, recorded }
+let timerRecords = [];
+const TIMER_RECORDS_KEY = 'ts_timer_records';
+
+function renderTimerPeak() {
+  const p = timerSession ? timerSession.peak : 0;
+  timerPeakValue.innerHTML = (p > 0 ? p.toLocaleString() : '--') + '<small>RPM</small>';
+  timerPeakNote.textContent = !timerSession || p === 0 ? '' : (timerSession.confirmed ? '裝置確認數值' : '即時數值,發射結束後以裝置數值為準');
+}
+
+function noteTimerRpm(rpm) {
+  if (!timerSession || timerSession.confirmed || !timerInterval) return;
+  if (rpm > timerSession.peak) { timerSession.peak = rpm; renderTimerPeak(); }
+}
+
+// called with the device's result for a launch that just finished
+function confirmTimerPeak(rpm) {
+  if (!timerSession || timerSession.recorded || !(rpm > 0)) return;
+  timerSession.peak = rpm;
+  timerSession.confirmed = true;
+  renderTimerPeak();
+  updateRecordBtn();
+}
+
+function updateRecordBtn() {
+  timerRecordBtn.disabled = !(timerSession && !timerInterval && timerSession.elapsed != null && !timerSession.recorded);
+}
+
+function fmtTimer(sec) {
+  const mins = Math.floor(sec / 60);
+  return String(mins).padStart(2, '0') + ':' + (sec % 60).toFixed(1).padStart(4, '0');
+}
+
+function loadTimerRecords() {
+  try { timerRecords = JSON.parse(localStorage.getItem(TIMER_RECORDS_KEY) || '[]'); } catch (e) { timerRecords = []; }
+  if (!Array.isArray(timerRecords)) timerRecords = [];
+}
+function saveTimerRecords() {
+  try { localStorage.setItem(TIMER_RECORDS_KEY, JSON.stringify(timerRecords)); } catch (e) {}
+}
+
+function renderTimerRecords() {
+  recList.innerHTML = '';
+  if (timerRecords.length === 0) {
+    recList.innerHTML = '<div class="rec-empty">停止計時後按「列入紀錄」,這次的最高轉速和時間就會出現在這裡</div>';
+    return;
+  }
+  const bestRpm = Math.max(...timerRecords.map(r => r.rpm || 0));
+  const bestTime = Math.max(...timerRecords.map(r => r.time || 0));
+  for (let i = timerRecords.length - 1; i >= 0; i--) {
+    const r = timerRecords[i];
+    const d = new Date(r.at);
+    const when = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const row = document.createElement('div');
+    row.className = 'rec-row';
+    row.innerHTML =
+      '<span class="rec-no">#' + (i + 1) + '</span>' +
+      '<span class="rec-val">' + fmtTimer(r.time) +
+        (r.time === bestTime && timerRecords.length > 1 ? '<span class="hist-tag best">最久</span>' : '') +
+        '<span class="rec-sub">' + when + '</span></span>' +
+      '<span class="rec-val">' + (r.rpm > 0 ? r.rpm.toLocaleString() : '--') + '<small>RPM</small>' +
+        (r.rpm === bestRpm && r.rpm > 0 && timerRecords.length > 1 ? '<span class="hist-tag latest">最高</span>' : '') + '</span>' +
+      '<button class="rec-del" data-idx="' + i + '" aria-label="刪除">✕</button>';
+    recList.appendChild(row);
+  }
+}
+
+recList.addEventListener('click', (e) => {
+  const btn = e.target.closest('.rec-del');
+  if (!btn) return;
+  timerRecords.splice(Number(btn.dataset.idx), 1);
+  saveTimerRecords();
+  renderTimerRecords();
+});
+
+timerRecordBtn.addEventListener('click', () => {
+  if (!timerSession || timerSession.recorded || timerSession.elapsed == null) return;
+  timerRecords.push({ rpm: timerSession.peak || 0, time: Math.round(timerSession.elapsed * 10) / 10, at: Date.now() });
+  timerSession.recorded = true;
+  saveTimerRecords();
+  renderTimerRecords();
+  updateRecordBtn();
+  log('已列入計時紀錄:' + fmtTimer(timerSession.elapsed) + ' · ' + (timerSession.peak ? timerSession.peak.toLocaleString() + ' RPM' : '無轉速資料'));
+});
+
+// two taps to clear everything (no blocking confirm dialog)
+let recClearArmedUntil = 0;
+recClearBtn.addEventListener('click', () => {
+  if (timerRecords.length === 0) return;
+  if (Date.now() < recClearArmedUntil) {
+    timerRecords = [];
+    saveTimerRecords();
+    renderTimerRecords();
+    recClearArmedUntil = 0;
+    recClearBtn.classList.remove('armed');
+    recClearBtn.textContent = '清除全部';
+    return;
+  }
+  recClearArmedUntil = Date.now() + 3000;
+  recClearBtn.classList.add('armed');
+  recClearBtn.textContent = '再按一次確認';
+  setTimeout(() => { if (Date.now() >= recClearArmedUntil) { recClearBtn.classList.remove('armed'); recClearBtn.textContent = '清除全部'; } }, 3100);
+});
+
+loadTimerRecords();
+renderTimerRecords();
+
 function startTimer() {
+  timerSession = { peak: 0, confirmed: false, elapsed: null, recorded: false };
+  renderTimerPeak();
   timerStart = Date.now();
   timerValue.classList.add('running');
   timerStopBtn.disabled = false;
   clearInterval(timerInterval);
   timerInterval = setInterval(updateTimerDisplay, 100);
+  updateRecordBtn();
 }
 
 function stopTimer() {
+  if (timerInterval && timerSession && timerStart) {
+    timerSession.elapsed = (Date.now() - timerStart) / 1000;
+    timerValue.textContent = fmtTimer(timerSession.elapsed);
+  }
   clearInterval(timerInterval);
   timerInterval = null;
   timerStopBtn.disabled = true;
+  updateRecordBtn();
 }
 
 function resetTimerDisplay() {
@@ -1804,6 +1986,9 @@ function resetTimerDisplay() {
   timerValue.classList.remove('running');
   timerValue.textContent = '00:00.0';
   timerStopBtn.disabled = true;
+  timerSession = null;
+  renderTimerPeak();
+  updateRecordBtn();
 }
 
 function updateTimerDisplay() {
@@ -1876,7 +2061,7 @@ menuClearDisplay.addEventListener('click', () => {
 // ---- Changelog ("版本更新") ------------------------------------------------
 // The newest entry's version is remembered per browser; until it has been
 // opened once, the menu shows a small orange marker.
-const CHANGELOG_LATEST = '3.7';
+const CHANGELOG_LATEST = '3.8';
 const menuChangelog = document.getElementById('menuChangelog');
 const changelogOverlay = document.getElementById('changelogOverlay');
 function changelogSeen() { try { return localStorage.getItem('ts_changelog_seen') === CHANGELOG_LATEST; } catch (e) { return true; } }
@@ -1896,7 +2081,7 @@ refreshChangelogMarker();
 
 menuAbout.addEventListener('click', () => {
   menuPanel.classList.remove('open');
-  log('陀速 TOP SPEED 網頁 V3.7' + (deviceFwVersion ? ' · 裝置韌體 V' + deviceFwVersion : '') + ' · 透過藍牙即時顯示發射轉速與紀錄');
+  log('陀速 TOP SPEED 網頁 V3.8' + (deviceFwVersion ? ' · 裝置韌體 V' + deviceFwVersion : '') + ' · 透過藍牙即時顯示發射轉速與紀錄');
 });
 
 menuFirmware.addEventListener('click', openOtaOverlay);
@@ -1944,6 +2129,7 @@ function setConnected(isConnected) {
 }
 
 function setHeroRpm(rpm) {
+  noteTimerRpm(rpm);
   rpmValue.textContent = rpm.toLocaleString();
   const pct = Math.max(0, Math.min(100, (rpm / HERO_MAX_RPM) * 100));
   heroFill.style.width = pct + '%';
@@ -2213,6 +2399,10 @@ function applyStats(dataView, quiet) {
       lastStatsTotal = data.total ?? 0;
       log('已更新統計資料 (Total: ' + lastStatsTotal + ')');
       loadDeviceCurve();   // new launch (or first connect): fetch its timestamped curve
+      // the device's result for the launch that just finished -> timer peak
+      if (Array.isArray(data.hist) && data.hist.length && timerSession && !timerSession.confirmed) {
+        confirmTimerPeak(data.hist[data.hist.length - 1]);
+      }
     }
     return true;
   } catch (e) {
